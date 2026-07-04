@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Estoque + Faturamento</title>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        /* ===== ESTILOS ORIGINAIS (COMPACTOS) ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: #f1f5f9;
+            color: #0f172a;
+            font-size: 13px;
+            overflow-x: hidden;
+        }
+        body { padding: 6px; display: flex; flex-direction: column; zoom: 0.6; transform-origin: top center; }
+        .container { width: 100%; max-width: 1600px; margin: 0 auto; flex: 1; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .header-left h1 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f3b5e;
+        }
+        .header-left h1 small {
+            font-size: 10px;
+            font-weight: 400;
+            color: #64748b;
+            margin-left: 3px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 3px 8px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            white-space: nowrap;
+        }
+        .btn-header {
+            padding: 6px 14px;
+            font-size: 13px;
+            border-radius: 6px;
+        }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-success { background: #16a34a; color: #fff; }
+        .btn-danger { background: #ef4444; color: #fff; }
+        .btn-warning { background: #f59e0b; color: #fff; }
+        .btn-secondary { background: #64748b; color: #fff; }
+        .btn-sm { padding: 1px 6px; font-size: 10px; }
+        .btn-config { background: #f59e0b; color: #fff; }
+
+        .btn-ler-codigo {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: #fff;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            justify-content: center;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-salvar-produto {
+            padding: 6px 12px;
+            font-size: 12px;
+            width: 100%;
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-scan-buy {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #fff;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            justify-content: center;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .cards-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .card-fat {
+            background: #fff;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            flex: 1;
+            min-width: 100px;
+        }
+        .card-fat label {
+            font-size: 10px;
+            color: #64748b;
+            font-weight: 500;
+            display: block;
+        }
+        .card-fat .value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #16a34a;
+            margin-top: 1px;
+        }
+        .card-fat .input-group {
+            display: flex;
+            gap: 4px;
+            margin-top: 4px;
+            align-items: center;
+        }
+        .card-fat .input-group input {
+            flex: 1;
+            padding: 2px 6px;
+            border: 1px solid #d1d9e6;
+            border-radius: 4px;
+            font-size: 11px;
+            min-width: 50px;
+            height: 24px;
+        }
+        .card-fat .input-group .btn {
+            padding: 2px 8px;
+            height: 24px;
+            font-size: 10px;
+        }
+
+        .section {
+            background: #fff;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 8px;
+        }
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #0f3b5e;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 4px 6px;
+            margin-bottom: 6px;
+        }
+        .form-row .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            flex: 0 1 auto;
+            min-width: 60px;
+        }
+        .form-row .form-group label {
+            font-size: 8px;
+            font-weight: 600;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .form-row .form-group input,
+        .form-row .form-group select {
+            padding: 2px 4px;
+            border: 1px solid #d1d9e6;
+            border-radius: 4px;
+            background: #f8fafc;
+            font-size: 10px;
+            width: 100%;
+            height: 22px;
+        }
+        .form-row .form-group input:focus,
+        .form-row .form-group select:focus {
+            outline: 2px solid #2563eb;
+            border-color: transparent;
+            background: #fff;
+        }
+        .form-row .form-group.price {
+            min-width: 50px;
+        }
+        .form-row .form-group.price input {
+            width: 60px;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .flex-row .btn {
+            height: 24px;
+            font-size: 10px;
+            padding: 2px 8px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 0 -4px;
+            padding: 0 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+            min-width: 400px;
+        }
+        th {
+            text-align: left;
+            padding: 4px 6px;
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            border-bottom: 1px solid #e2e8f0;
+            white-space: nowrap;
+            font-size: 8px;
+            text-transform: uppercase;
+        }
+        td {
+            padding: 4px 6px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            font-size: 10px;
+        }
+        tr:hover td { background: #f8fafc; }
+
+        .badge {
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-size: 8px;
+            font-weight: 600;
+            display: inline-block;
+            white-space: nowrap;
+        }
+        .badge-success { background: #dcfce7; color: #15803d; }
+        .badge-danger { background: #fee2e2; color: #b91c1c; }
+        .badge-secondary { background: #e2e8f0; color: #475569; }
+        .badge-warning { background: #fef9c3; color: #854d0e; }
+
+        .empty-msg {
+            padding: 12px;
+            text-align: center;
+            color: #94a3b8;
+            font-style: italic;
+            font-size: 10px;
+        }
+        .hidden { display: none !important; }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 8px;
+            background: #f8fafc;
+            border-radius: 4px;
+            margin-bottom: 3px;
+            flex-wrap: wrap;
+            gap: 3px;
+            font-size: 11px;
+        }
+        .cart-item .info {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .cart-item .info .qtd { font-weight: 600; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 8px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: #fff;
+            border-radius: 12px;
+            max-width: 580px;
+            width: 100%;
+            padding: 12px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-box .close-modal {
+            position: absolute;
+            top: 4px;
+            right: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            color: #94a3b8;
+            background: none;
+            border: none;
+        }
+        .modal-box .close-modal:hover { color: #0f172a; }
+        .modal-box h3 { font-size: 14px; margin-bottom: 6px; }
+
+        #barcode-reader-cadastro,
+        #barcode-reader-compras {
+            width: 100%;
+            margin-top: 4px;
+            min-height: 180px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 13px;
+            flex-direction: column;
+            gap: 8px;
+        }
+        #barcode-reader-cadastro video,
+        #barcode-reader-compras video {
+            border-radius: 8px;
+            max-height: 35vh;
+            width: 100%;
+            object-fit: cover;
+        }
+
+        .qr-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .mercado-escolha {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin: 6px 0;
+        }
+        .mercado-escolha .btn-mercado {
+            padding: 4px 10px;
+            border: 1px solid #d1d9e6;
+            border-radius: 4px;
+            background: #f8fafc;
+            font-weight: 600;
+            font-size: 11px;
+            cursor: pointer;
+            flex: 1 0 auto;
+            min-width: 60px;
+            text-align: center;
+        }
+        .mercado-escolha .btn-mercado.selecionado {
+            background: #8b5cf6;
+            color: #fff;
+            border-color: #8b5cf6;
+        }
+
+        .etapa-container {
+            display: none;
+            margin-top: 6px;
+            padding: 8px;
+            background: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        .etapa-container.ativa { display: block; }
+        .etapa-titulo { font-weight: 700; font-size: 12px; margin-bottom: 2px; }
+        .etapa-produto-info .nome { font-size: 14px; font-weight: 700; }
+        .etapa-produto-info .codigo, .etapa-produto-info .estoque { font-size: 11px; color: #64748b; }
+
+        .btn-proxima-etapa {
+            margin-top: 6px;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            background: #2563eb;
+            color: #fff;
+            width: 100%;
+            font-size: 12px;
+            cursor: pointer;
+            height: 28px;
+        }
+
+        .modal-dados-compra {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+        .modal-dados-compra input {
+            flex: 1;
+            padding: 4px 8px;
+            border: 1px solid #d1d9e6;
+            border-radius: 4px;
+            font-size: 12px;
+            min-width: 60px;
+            height: 30px;
+        }
+        .modal-dados-compra .btn { height: 30px; font-size: 12px; padding: 4px 12px; }
+
+        .nav-mes {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .nav-mes button {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 10px;
+            font-size: 14px;
+            cursor: pointer;
+            height: 24px;
+        }
+        .nav-mes span {
+            font-weight: 700;
+            font-size: 13px;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .relatorio-mes table {
+            min-width: 160px;
+            font-size: 11px;
+        }
+        .relatorio-mes th, .relatorio-mes td {
+            padding: 3px 6px;
+            text-align: left;
+        }
+        .relatorio-mes .total-mes {
+            font-weight: 700;
+            font-size: 13px;
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        .check-result {
+            margin-top: 6px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 11px;
+        }
+        .check-result.ok { background: #dcfce7; color: #15803d; border: 1px solid #16a34a; }
+        .check-result.falta { background: #fee2e2; color: #b91c1c; border: 1px solid #ef4444; }
+        .check-result ul { margin-top: 4px; list-style: none; padding: 0; }
+        .check-result ul li { padding: 2px 0; border-bottom: 1px solid #e2e8f0; }
+
+        .alert-panel {
+            background: #fff;
+            border-radius: 6px;
+            padding: 6px 10px;
+            margin-top: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .alert-panel h3 { font-size: 12px; margin-bottom: 2px; }
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 11px;
+            flex-wrap: wrap;
+        }
+        .alert-item .product-stock { margin-left: auto; }
+
+        .mercados-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        .mercado-tag {
+            background: #e2e8f0;
+            padding: 1px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .mercado-tag .remove {
+            cursor: pointer;
+            color: #ef4444;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .utensilio-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 11px;
+            flex-wrap: wrap;
+            gap: 3px;
+        }
+        .utensilio-item .actions { display: flex; gap: 3px; }
+
+        .btn-acao {
+            display: inline-flex;
+            align-items: center;
+            gap: 1px;
+            padding: 1px 6px;
+            border-radius: 3px;
+            border: none;
+            font-weight: 600;
+            font-size: 9px;
+            cursor: pointer;
+            height: 18px;
+        }
+        .btn-acao-editar { background: #dbeafe; color: #1d4ed8; }
+        .btn-acao-excluir { background: #fee2e2; color: #dc2626; }
+
+        /* ===== ESTILOS DO RELATÓRIO DE MERCADOS ===== */
+        .mercado-relatorio .comparacao-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 11px;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .mercado-relatorio .preco-barato { color: #16a34a; font-weight: 700; }
+        .mercado-relatorio .preco-caro { color: #dc2626; font-weight: 700; }
+        .mercado-relatorio .preco-medio { color: #f59e0b; font-weight: 600; }
+        .mercado-relatorio .resumo-card {
+            background: #f8fafc;
+            padding: 6px 10px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            border-left: 3px solid #2563eb;
+        }
+        .mercado-relatorio .resumo-card strong { font-size: 12px; }
+        .mercado-relatorio .filtro-periodo {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+        .mercado-relatorio .filtro-periodo input {
+            padding: 2px 4px;
+            border: 1px solid #d1d9e6;
+            border-radius: 4px;
+            font-size: 10px;
+            height: 22px;
+            width: 100px;
+        }
+        .mercado-relatorio .filtro-periodo .btn {
+            height: 22px;
+            font-size: 10px;
+            padding: 0 8px;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 4px; font-size: 12px; zoom: 0.6; }
+            .header-left h1 { font-size: 14px; }
+            .header-left h1 small { font-size: 9px; }
+            .btn { font-size: 10px; padding: 2px 6px; }
+            .btn-header { padding: 5px 12px; font-size: 12px; }
+            .card-fat { padding: 6px 8px; min-width: 80px; }
+            .card-fat .value { font-size: 16px; }
+            .form-row .form-group { min-width: 50px; }
+            .form-row .form-group.price input { width: 50px; }
+            .section { padding: 6px 8px; }
+            table { font-size: 9px; min-width: 280px; }
+            th, td { padding: 3px 4px; }
+            .btn-ler-codigo, .btn-salvar-produto, .btn-scan-buy { font-size: 11px; padding: 5px 10px; }
+            .modal-box { padding: 8px; max-width: 100%; }
+            .modal-dados-compra input { height: 28px; font-size: 11px; }
+            .btn-proxima-etapa { font-size: 11px; padding: 4px 10px; height: 24px; }
+            .mercado-escolha .btn-mercado { font-size: 10px; padding: 3px 8px; min-width: 50px; }
+            .etapa-produto-info .nome { font-size: 13px; }
+            .relatorio-mes table { font-size: 10px; }
+            .nav-mes span { font-size: 12px; min-width: 70px; }
+            .check-result { font-size: 10px; padding: 6px 8px; }
+            .alert-item { font-size: 10px; }
+            .container { padding: 0 2px; }
+            .cards-row { gap: 4px; }
+            .flex-row { gap: 3px; }
+        }
+        @media (max-width: 400px) {
+            .form-row .form-group { min-width: 40px; }
+            .form-row .form-group.price input { width: 40px; }
+            .card-fat .input-group input { min-width: 40px; }
+            table { font-size: 8px; min-width: 220px; }
+            th, td { padding: 2px 3px; }
+            .btn { font-size: 9px; padding: 1px 4px; }
+            .btn-header { padding: 4px 10px; font-size: 11px; }
+            .header-left h1 { font-size: 12px; }
+            .modal-box { padding: 6px; }
+        }
+        @media (min-width: 1024px) {
+            body { padding: 12px; font-size: 14px; zoom: 0.6; }
+            .form-row .form-group { min-width: 70px; }
+            .form-row .form-group.price input { width: 70px; }
+            .card-fat { min-width: 140px; }
+            table { font-size: 12px; }
+            .container { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <header>
+            <div class="header-left">
+                <h1>📦 Estoque <small>+ Faturamento</small></h1>
+            </div>
+            <div class="btn-group">
+                <!-- NOVO BOTÃO MERCADOS -->
+                <button class="btn btn-primary btn-header" onclick="abrirRelatorioMercados()">📊 Mercados</button>
+                <button class="btn btn-config btn-header" onclick="abrirModalUtensilios()">🔧 Utensílios</button>
+                <button class="btn btn-success btn-header" onclick="checarTudo()">✅ Checar</button>
+            </div>
+        </header>
+
+        <div class="cards-row">
+            <div class="card-fat">
+                <label>💰 Faturamento do Dia</label>
+                <div class="value" id="faturamentoHoje">R$ 0,00</div>
+                <div class="input-group">
+                    <input type="number" id="inputFaturamentoManual" step="0.01" placeholder="Valor">
+                    <button class="btn btn-success" onclick="adicionarFaturamentoManual()">Salvar</button>
+                </div>
+            </div>
+            <div class="card-fat" style="flex:0 0 auto; min-width:90px; display:flex; align-items:center; justify-content:center;">
+                <button class="btn btn-primary" style="width:100%; padding:6px; font-size:11px;" onclick="abrirRelatorioMensal()">📊 Relatório</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">📦 Cadastro de Produtos</div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Código</label>
+                    <input type="text" id="productBarcode" placeholder="Código">
+                </div>
+                <div class="form-group">
+                    <label>Nome</label>
+                    <input type="text" id="productName" placeholder="Nome descritivo">
+                </div>
+                <div class="form-group">
+                    <label>Tipo</label>
+                    <select id="productTipo">
+                        <option value="Produto">Produto</option>
+                        <option value="Utensílio">Utensílio</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Qtd</label>
+                    <input type="number" id="productStock" step="1" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label>Mín</label>
+                    <input type="number" id="productMin" step="1" placeholder="0">
+                </div>
+                <div class="form-group price">
+                    <label>Venda R$</label>
+                    <input type="number" id="productPrice" step="0.01" placeholder="0,00">
+                </div>
+                <div class="form-group price">
+                    <label>Mín R$</label>
+                    <input type="number" id="productPrecoMin" step="0.01" placeholder="0,00">
+                </div>
+                <div class="form-group price">
+                    <label>Méd R$</label>
+                    <input type="number" id="productPrecoMedio" step="0.01" placeholder="0,00">
+                </div>
+            </div>
+
+            <button class="btn-ler-codigo" onclick="abrirLeitorCadastro()">📷 Escanear Código</button>
+            <div style="margin:4px 0;">
+                <button class="btn-salvar-produto" onclick="salvarProduto()">💾 Salvar Produto</button>
+            </div>
+
+            <div class="flex-row">
+                <button class="btn btn-warning" onclick="verificarEstoque()">🔍 Verificar</button>
+                <button class="btn btn-success" onclick="calcularFaltantes()">🔄 Carrinho</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nome</th>
+                            <th>Tipo</th>
+                            <th>Qtd</th>
+                            <th>Mín</th>
+                            <th>Venda</th>
+                            <th>Mín R$</th>
+                            <th>Méd R$</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stockTableBodyGestor">
+                        <tr>
+                            <td colspan="10" class="empty-msg">Nenhum produto</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="reportArea" style="display:none; margin-top:6px; padding:6px; background:#f1f5f9; border-radius:6px;">
+                <div class="section-title" style="font-size:12px;">📋 Relatório</div>
+                <div id="reportContent"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">🏪 Mercados</div>
+            <div style="display:flex; gap:3px; margin-bottom:4px; flex-wrap:wrap;">
+                <input type="text" id="inputNovoMercado" placeholder="Nome do mercado" style="flex:1; padding:2px 6px; border:1px solid #d1d9e6; border-radius:4px; font-size:11px; height:24px;">
+                <button class="btn btn-primary btn-sm" onclick="adicionarMercado()">➕</button>
+            </div>
+            <div id="mercadosLista" class="mercados-container"></div>
+        </div>
+
+        <div class="section hidden" id="presencaSection">
+            <div class="section-title">📋 Lista de Produtos
+                <button class="btn btn-secondary btn-sm" onclick="atualizarLista()">🔄</button>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nome</th>
+                            <th>Tipo</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="presencaTableBody">
+                        <tr>
+                            <td colspan="5" class="empty-msg">Nenhum produto</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top:6px; text-align:center;">
+                <button class="btn btn-success" onclick="marcarTodosPresentes()">✔ Todos Presentes</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">🛒 Carrinho de Compras</div>
+            <button class="btn-scan-buy" onclick="abrirModalCompras()">📥 Escanear para Comprar</button>
+            <div id="cartContainer">
+                <div class="empty-msg">Nenhum item precisa ser comprado.</div>
+            </div>
+            <div id="checkResult" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="alert-panel">
+            <h3>🔧 Utensílios Ausentes</h3>
+            <div id="alertContent"></div>
+        </div>
+    </div>
+
+    <!-- ===== MODAIS EXISTENTES ===== -->
+    <!-- Leitor Cadastro -->
+    <div class="modal-overlay" id="leitorCadastroModal">
+        <div class="modal-box">
+            <button class="close-modal" onclick="fecharLeitorCadastro()">&times;</button>
+            <h3 style="margin-bottom:6px; font-size:13px;">📷 Escanear Código</h3>
+            <div id="barcode-reader-cadastro">
+                <span style="color:#94a3b8; font-size:14px;">Aguardando câmera...</span>
+            </div>
+            <div class="qr-actions">
+                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('barcode-file-input-cadastro').click()">📁 Upload</button>
+                <input type="file" id="barcode-file-input-cadastro" accept="image/*" style="display:none;" onchange="uploadImagemCadastro(event)">
+                <button class="btn btn-warning btn-sm" onclick="reiniciarLeitorCadastro()" id="btnReiniciarCadastro" style="display:none;">🔄 Tentar</button>
+                <button class="btn btn-danger btn-sm" onclick="fecharLeitorCadastro()">Fechar</button>
+            </div>
+            <div id="leitor-result-cadastro" style="margin-top:6px; font-weight:600; font-size:12px; color:#dc2626;"></div>
+        </div>
+    </div>
+
+    <!-- Leitor Compras -->
+    <div class="modal-overlay" id="leitorComprasModal">
+        <div class="modal-box">
+            <button class="close-modal" onclick="fecharModalCompras()">&times;</button>
+            <h3 style="margin-bottom:6px; font-size:13px;">📥 Comprar</h3>
+            <div id="barcode-reader-compras">
+                <span style="color:#94a3b8; font-size:14px;">Aguardando câmera...</span>
+            </div>
+            <div class="qr-actions">
+                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('barcode-file-input-compras').click()">📁 Upload</button>
+                <input type="file" id="barcode-file-input-compras" accept="image/*" style="display:none;" onchange="uploadImagemCompras(event)">
+                <button class="btn btn-warning btn-sm" onclick="reiniciarLeitorCompras()" id="btnReiniciarCompras" style="display:none;">🔄 Tentar</button>
+                <button class="btn btn-danger btn-sm" onclick="fecharModalCompras()">Fechar</button>
+            </div>
+            <div id="leitor-result-compras" style="margin-top:6px; font-weight:600; font-size:12px; color:#dc2626;"></div>
+
+            <div id="etapaProduto" class="etapa-container">
+                <div class="etapa-titulo">📦 Produto</div>
+                <div class="etapa-produto-info">
+                    <div class="nome" id="produtoNomeDisplay">-</div>
+                    <div class="codigo" id="produtoCodigoDisplay">Código: -</div>
+                    <div class="estoque" id="produtoEstoqueDisplay">Estoque: 0</div>
+                </div>
+                <button class="btn-proxima-etapa" onclick="irParaEtapaMercado()">▶ Próximo</button>
+            </div>
+
+            <div id="etapaMercado" class="etapa-container">
+                <div class="etapa-titulo">🏪 Mercado</div>
+                <div id="mercadoEscolha" class="mercado-escolha"></div>
+                <button class="btn-proxima-etapa" onclick="irParaEtapaDados()">▶ Próximo</button>
+            </div>
+
+            <div id="etapaDados" class="etapa-container">
+                <div class="etapa-titulo">📝 Dados</div>
+                <div class="modal-dados-compra">
+                    <input type="number" id="inputQtdCompra" step="1" placeholder="Qtd" min="1" value="1">
+                    <input type="number" id="inputPrecoCompra" step="0.01" placeholder="Preço unit." min="0" value="0.00">
+                    <button class="btn btn-success" onclick="confirmarCompra()" style="width:100%;">✅ Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Relatório Mensal (faturamento) -->
+    <div class="modal-overlay" id="relatorioModal">
+        <div class="modal-box">
+            <button class="close-modal" onclick="fecharRelatorio()">&times;</button>
+            <h3 style="margin-bottom:6px; font-size:13px;">📊 Relatório Mensal</h3>
+            <div class="nav-mes">
+                <button onclick="mudarMes(-1)">◀</button>
+                <span id="mesAnoLabel">Janeiro 2025</span>
+                <button onclick="mudarMes(1)">▶</button>
+            </div>
+            <div class="relatorio-mes">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dia</th>
+                            <th>Total</th>
+                            <th>Detalhes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="relatorioTabela"></tbody>
+                </table>
+                <div class="total-mes" id="relatorioTotalMes">Total: R$ 0,00</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detalhes do Dia -->
+    <div class="modal-overlay" id="detalhesModal">
+        <div class="modal-box">
+            <button class="close-modal" onclick="fecharDetalhes()">&times;</button>
+            <h3 id="detalhesTitulo" style="margin-bottom:6px; font-size:13px;">📋 Vendas do dia</h3>
+            <div id="detalhesConteudo">
+                <div class="empty-msg">Carregando...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Utensílios -->
+    <div class="modal-overlay" id="utensiliosModal">
+        <div class="modal-box">
+            <button class="close-modal" onclick="fecharModalUtensilios()">&times;</button>
+            <h3 style="margin-bottom:6px; font-size:13px;">🔧 Utensílios</h3>
+            <div style="display:flex; gap:3px; margin-bottom:6px; flex-wrap:wrap;">
+                <input type="text" id="utensilioNome" placeholder="Nome" style="flex:1; padding:2px 6px; border:1px solid #d1d9e6; border-radius:4px; font-size:11px; height:24px;">
+                <button class="btn btn-primary btn-sm" onclick="adicionarUtensilio()">➕</button>
+            </div>
+            <button class="btn btn-success" onclick="marcarTodosPresentes()" style="margin-bottom:6px; font-size:11px; height:24px;">✔ Todos Presentes</button>
+            <div id="utensiliosLista">
+                <div class="empty-msg">Nenhum utensílio</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== NOVA MODAL: RELATÓRIO DE MERCADOS ===== -->
+    <div class="modal-overlay" id="relatorioMercadosModal">
+        <div class="modal-box" style="max-width: 700px;">
+            <button class="close-modal" onclick="fecharRelatorioMercados()">&times;</button>
+            <h3 style="margin-bottom:8px; font-size:14px;">📊 Comparação de Preços por Mercado</h3>
+            <div class="mercado-relatorio">
+                <div class="filtro-periodo">
+                    <label style="font-size:10px; font-weight:600;">Período:</label>
+                    <input type="month" id="filtroMesMercado" value="">
+                    <button class="btn btn-primary btn-sm" onclick="gerarRelatorioMercados()">Filtrar</button>
+                    <button class="btn btn-secondary btn-sm" onclick="gerarRelatorioMercados()">Atualizar</button>
+                </div>
+                <div id="mercadoRelatorioConteudo">
+                    <div class="empty-msg">Carregando dados...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  BEEP DE MERCADO
+        // ============================================================
+        function tocarBeep() {
+            try {
+                var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                var osc = audioCtx.createOscillator();
+                var gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = 540;
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.25);
+            } catch (e) {
+                if (navigator.vibrate) navigator.vibrate(120);
+            }
+        }
+
+        // ============================================================
+        //  DADOS
+        // ============================================================
+        var estoque = [],
+            carrinho = [],
+            vendas = [],
+            produtoEscaneadoCompra = null;
+        var readerCadastro = null;
+        var readerCompras = null;
+
+        function carregarDados() {
+            var data = localStorage.getItem('estoqueApp');
+            if (data) {
+                try {
+                    var parsed = JSON.parse(data);
+                    estoque = parsed.estoque || [];
+                    carrinho = parsed.carrinho || [];
+                    vendas = parsed.vendas || [];
+                    if (!parsed.mercados) parsed.mercados = ['Extra', 'Atacadão', 'Mercado Livre'];
+                    localStorage.setItem('estoqueApp', JSON.stringify({ ...parsed, mercados: parsed.mercados }));
+                    return parsed.mercados;
+                } catch (e) {
+                    console.warn('Erro ao carregar dados, reiniciando.');
+                    localStorage.removeItem('estoqueApp');
+                }
+            }
+            return ['Extra', 'Atacadão', 'Mercado Livre'];
+        }
+
+        function salvarDados() {
+            var mercados = getMercados();
+            localStorage.setItem('estoqueApp', JSON.stringify({ estoque: estoque, carrinho: carrinho, vendas: vendas,
+                mercados: mercados }));
+        }
+
+        function getMercados() {
+            var data = localStorage.getItem('estoqueApp');
+            if (data) {
+                try {
+                    var parsed = JSON.parse(data);
+                    return parsed.mercados || ['Extra', 'Atacadão', 'Mercado Livre'];
+                } catch (e) { return ['Extra', 'Atacadão', 'Mercado Livre']; }
+            }
+            return ['Extra', 'Atacadão', 'Mercado Livre'];
+        }
+
+        function setMercados(mercados) {
+            var data = localStorage.getItem('estoqueApp');
+            var parsed = data ? JSON.parse(data) : {};
+            parsed.mercados = mercados;
+            localStorage.setItem('estoqueApp', JSON.stringify(parsed));
+            renderizarMercados();
+        }
+
+        function init() {
+            carregarDados();
+            renderizarEstoque();
+            renderizarCarrinho();
+            renderizarMercados();
+            atualizarFaturamentoHoje();
+            atualizarAlertas();
+            var now = new Date();
+            var mesAtual = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+            document.getElementById('filtroMesMercado').value = mesAtual;
+        }
+
+        // ========== FATURAMENTO ==========
+        function atualizarFaturamentoHoje() {
+            var hoje = new Date().toLocaleDateString('pt-BR');
+            var vendasHoje = vendas.filter(function(v) { return v.data === hoje && v.codigo === 'MANUAL'; });
+            var el = document.getElementById('faturamentoHoje');
+            if (vendasHoje.length) {
+                var ultimo = vendasHoje[vendasHoje.length - 1];
+                el.textContent = 'R$ ' + ultimo.total.toFixed(2).replace('.', ',');
+            } else el.textContent = 'R$ 0,00';
+        }
+
+        function adicionarFaturamentoManual() {
+            var valor = parseFloat(document.getElementById('inputFaturamentoManual').value);
+            if (isNaN(valor) || valor <= 0) { alert('Digite um valor válido.'); return; }
+            var agora = new Date();
+            var data = agora.toLocaleDateString('pt-BR');
+            var hora = agora.toLocaleTimeString('pt-BR');
+            vendas.push({ data: data, dataHora: data + ' ' + hora, codigo: 'MANUAL', nome: 'Venda Manual', quantidade: 1,
+                valorUnitario: valor, total: valor });
+            salvarDados();
+            atualizarFaturamentoHoje();
+            document.getElementById('inputFaturamentoManual').value = '';
+            alert('Faturamento registrado!');
+        }
+
+        // ========== ESTOQUE (funções principais) ==========
+        function salvarProduto() {
+            var codigo = document.getElementById('productBarcode').value.trim();
+            var nome = document.getElementById('productName').value.trim();
+            var tipo = document.getElementById('productTipo').value;
+            var estoqueAtual = parseInt(document.getElementById('productStock').value) || 0;
+            var minimo = parseInt(document.getElementById('productMin').value) || 0;
+            var preco = parseFloat(document.getElementById('productPrice').value) || 0;
+            var precoMin = parseFloat(document.getElementById('productPrecoMin').value) || 0;
+            var precoMedio = parseFloat(document.getElementById('productPrecoMedio').value) || 0;
+
+            if (!codigo || !nome) { alert('Código e nome são obrigatórios.'); return; }
+            var existente = estoque.findIndex(function(item) { return item.codigo === codigo; });
+            if (existente !== -1) {
+                if (!confirm('Atualizar "' + estoque[existente].nome + '"?')) return;
+                estoque[existente] = { codigo: codigo, nome: nome, tipo: tipo, estoque: estoqueAtual, minimo: minimo,
+                    preco: preco, precoMin: precoMin, precoMedio: precoMedio };
+            } else {
+                estoque.push({ codigo: codigo, nome: nome, tipo: tipo, estoque: estoqueAtual, minimo: minimo, preco: preco,
+                    precoMin: precoMin, precoMedio: precoMedio });
+            }
+            salvarDados();
+            limparCampos();
+            renderizarEstoque();
+            calcularFaltantes();
+            atualizarAlertas();
+            alert('Produto salvo!');
+        }
+
+        function limparCampos() {
+            ['productBarcode', 'productName', 'productStock', 'productMin', 'productPrice', 'productPrecoMin',
+                'productPrecoMedio'
+            ].forEach(function(id) { document.getElementById(id).value = ''; });
+        }
+
+        function excluirItem(index) {
+            if (confirm('Remover "' + estoque[index].nome + '"?')) {
+                estoque.splice(index, 1);
+                salvarDados();
+                renderizarEstoque();
+                calcularFaltantes();
+                atualizarAlertas();
+            }
+        }
+
+        function editarItem(index) {
+            var item = estoque[index];
+            document.getElementById('productBarcode').value = item.codigo;
+            document.getElementById('productName').value = item.nome;
+            document.getElementById('productTipo').value = item.tipo || 'Produto';
+            document.getElementById('productStock').value = item.estoque;
+            document.getElementById('productMin').value = item.minimo;
+            document.getElementById('productPrice').value = item.preco || '';
+            document.getElementById('productPrecoMin').value = item.precoMin || '';
+            document.getElementById('productPrecoMedio').value = item.precoMedio || '';
+            document.querySelector('.section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderizarEstoque() {
+            var tbody = document.getElementById('stockTableBodyGestor');
+            if (!estoque.length) {
+                tbody.innerHTML = '<tr><td colspan="10" class="empty-msg">Nenhum produto</td></tr>';
+                return;
+            }
+            var html = '';
+            estoque.forEach(function(item, idx) {
+                var status = item.tipo === 'Utensílio' ?
+                    (item.estoque > 0 ? '<span class="badge badge-success">Presente</span>' :
+                        '<span class="badge badge-danger">Ausente</span>') :
+                    (item.estoque < item.minimo ? '<span class="badge badge-danger">Baixo</span>' :
+                        '<span class="badge badge-success">OK</span>');
+                var tipoBadge = item.tipo ? '<span class="badge badge-secondary">' + item.tipo + '</span>' : '-';
+                html += '<tr>' +
+                    '<td><strong>' + item.codigo + '</strong></td>' +
+                    '<td>' + item.nome + '</td>' +
+                    '<td>' + tipoBadge + '</td>' +
+                    '<td>' + item.estoque + '</td>' +
+                    '<td>' + item.minimo + '</td>' +
+                    '<td>' + (item.preco ? 'R$ ' + item.preco.toFixed(2).replace('.', ',') : '-') + '</td>' +
+                    '<td>' + (item.precoMin ? 'R$ ' + item.precoMin.toFixed(2).replace('.', ',') : '-') + '</td>' +
+                    '<td>' + (item.precoMedio ? 'R$ ' + item.precoMedio.toFixed(2).replace('.', ',') : '-') + '</td>' +
+                    '<td>' + status + '</td>' +
+                    '<td>' +
+                    '<button class="btn-acao btn-acao-editar" onclick="editarItem(' + idx + ')">✎</button>' +
+                    '<button class="btn-acao btn-acao-excluir" onclick="excluirItem(' + idx + ')">✕</button>' +
+                    '</td></tr>';
+            });
+            tbody.innerHTML = html;
+        }
+
+        function verificarEstoque() {
+            if (!estoque.length) { alert('Nenhum produto.'); return; }
+            var rel = '',
+                falta = false;
+            estoque.forEach(function(item) {
+                var status = (item.tipo === 'Utensílio') ? (item.estoque > 0 ? 'OK' : 'FALTA') : (item.estoque < item
+                    .minimo ? 'FALTA' : 'OK');
+                if (status === 'FALTA') falta = true;
+                rel += '<div style="display:flex; justify-content:space-between; padding:4px 8px; border-bottom:1px solid #e2e8f0; font-size:11px;">' +
+                    '<span><strong>' + item.nome + '</strong> (' + item.codigo + ') - Estoque: ' + item.estoque +
+                    ' | Mín: ' + item.minimo + '</span>' +
+                    '<span style="color:' + (status === 'OK' ? '#16a34a' : '#dc2626') + '; font-weight:700;">' + status +
+                    '</span></div>';
+            });
+            var resumo = falta ?
+                '<div style="background:#fee2e2; padding:4px; border-radius:4px; margin-bottom:6px; color:#b91c1c; font-weight:700; font-size:11px;">⚠️ Itens com FALTA!</div>' :
+                '<div style="background:#dcfce7; padding:4px; border-radius:4px; margin-bottom:6px; color:#15803d; font-weight:700; font-size:11px;">✅ Todos OK!</div>';
+            document.getElementById('reportContent').innerHTML = resumo + rel;
+            document.getElementById('reportArea').style.display = 'block';
+            calcularFaltantes();
+        }
+
+        // ========== UTENSÍLIOS ==========
+        function atualizarAlertas() {
+            var ausentes = estoque.filter(function(item) { return item.tipo === 'Utensílio' && item.estoque === 0; });
+            var container = document.getElementById('alertContent');
+            if (!ausentes.length) {
+                container.innerHTML =
+                    '<div style="color:#16a34a; font-weight:600; font-size:11px;">✅ Todos presentes!</div>';
+                return;
+            }
+            var html = '';
+            ausentes.forEach(function(item) {
+                var idx = estoque.indexOf(item);
+                html += '<div class="alert-item">' +
+                    '<span>🔴</span>' +
+                    '<span>' + item.nome + '</span>' +
+                    '<button class="btn btn-success btn-sm" onclick="marcarUtensilioPresente(' + idx + ')">✔</button>' +
+                    '</div>';
+            });
+            html += '<button class="btn btn-success btn-sm" onclick="marcarTodosPresentes()">✔ Todos</button>';
+            container.innerHTML = html;
+        }
+
+        function marcarUtensilioPresente(index) {
+            if (estoque[index] && estoque[index].tipo === 'Utensílio') {
+                estoque[index].estoque = 1;
+                salvarDados();
+                renderizarEstoque();
+                calcularFaltantes();
+                atualizarAlertas();
+                renderizarUtensilios();
+            }
+        }
+
+        function marcarTodosPresentes() {
+            estoque.forEach(function(item) {
+                if (item.tipo === 'Utensílio') item.estoque = 1;
+                else item.estoque = Math.max(item.estoque, 1);
+            });
+            salvarDados();
+            renderizarEstoque();
+            calcularFaltantes();
+            atualizarAlertas();
+            renderizarUtensilios();
+            alert('Todos marcados!');
+        }
+
+        function abrirModalUtensilios() {
+            document.getElementById('utensiliosModal').classList.add('active');
+            renderizarUtensilios();
+        }
+
+        function fecharModalUtensilios() { document.getElementById('utensiliosModal').classList.remove('active'); }
+
+        function adicionarUtensilio() {
+            var nome = document.getElementById('utensilioNome').value.trim();
+            if (!nome) { alert('Digite o nome.'); return; }
+            var codigo = 'UTIL_' + Date.now();
+            if (estoque.find(function(item) { return item.nome === nome && item.tipo === 'Utensílio'; })) { alert(
+                    'Já existe.'); return; }
+            estoque.push({ codigo: codigo, nome: nome, tipo: 'Utensílio', estoque: 0, minimo: 1, preco: 0, precoMin: 0,
+                precoMedio: 0 });
+            salvarDados();
+            renderizarEstoque();
+            renderizarUtensilios();
+            document.getElementById('utensilioNome').value = '';
+            atualizarAlertas();
+        }
+
+        function renderizarUtensilios() {
+            var utensilios = estoque.filter(function(item) { return item.tipo === 'Utensílio'; });
+            var container = document.getElementById('utensiliosLista');
+            if (!utensilios.length) { container.innerHTML = '<div class="empty-msg">Nenhum utensílio</div>'; return; }
+            var html = '';
+            utensilios.forEach(function(item) {
+                var presente = item.estoque > 0;
+                html += '<div class="utensilio-item">' +
+                    '<span><strong>' + item.nome + '</strong></span>' +
+                    '<span class="badge ' + (presente ? 'badge-success' : 'badge-danger') + '">' + (presente ?
+                        '✅ Presente' : '❌ Ausente') + '</span>' +
+                    '<div>' +
+                    (!presente ? '<button class="btn btn-success btn-sm" onclick="marcarPresente(\'' + item
+                        .codigo + '\')">✔</button>' : '') +
+                    '<button class="btn btn-danger btn-sm" onclick="excluirUtensilio(\'' + item.codigo +
+                    '\')">✕</button>' +
+                    '</div></div>';
+            });
+            container.innerHTML = html;
+        }
+
+        function marcarPresente(codigo) {
+            var item = estoque.find(function(it) { return it.codigo === codigo; });
+            if (item) { item.estoque = 1;
+                salvarDados();
+                renderizarEstoque();
+                renderizarUtensilios();
+                atualizarAlertas(); }
+        }
+
+        function excluirUtensilio(codigo) {
+            if (confirm('Remover?')) {
+                var idx = estoque.findIndex(function(item) { return item.codigo === codigo; });
+                if (idx !== -1) { estoque.splice(idx, 1);
+                    salvarDados();
+                    renderizarEstoque();
+                    renderizarUtensilios();
+                    atualizarAlertas(); }
+            }
+        }
+
+        // ========== CARRINHO ==========
+        function calcularFaltantes() {
+            var novo = [];
+            estoque.forEach(function(item) {
+                if (item.tipo !== 'Utensílio' && item.estoque < item.minimo) {
+                    novo.push({ codigo: item.codigo, nome: item.nome, quantidade: item.minimo - item.estoque,
+                        preco: item.preco || 0 });
+                }
+            });
+            carrinho = novo;
+            salvarDados();
+            renderizarCarrinho();
+        }
+
+        function renderizarCarrinho() {
+            var container = document.getElementById('cartContainer');
+            if (!carrinho.length) { container.innerHTML =
+                '<div class="empty-msg">Nenhum item para comprar.</div>'; return; }
+            var html = '';
+            carrinho.forEach(function(item) {
+                html += '<div class="cart-item">' +
+                    '<span><strong>' + item.nome + '</strong> (' + item.codigo + ') - Qtd: ' + item.quantidade +
+                    '</span>' +
+                    '<span>' + (item.preco ? 'R$ ' + (item.preco * item.quantidade).toFixed(2).replace('.', ',') :
+                        '') + '</span>' +
+                    '</div>';
+            });
+            container.innerHTML = html;
+        }
+
+        function checarTudo() {
+            var agora = new Date();
+            var dataHora = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR');
+            var el = document.getElementById('checkResult');
+            if (!estoque.length) {
+                el.innerHTML =
+                '<div class="check-result ok">🕒 ' + dataHora + '<br>✅ Nenhum item.</div>';
+                return;
+            }
+            var faltantes = estoque.filter(function(item) { return (item.tipo === 'Utensílio') ? item.estoque === 0 :
+                item.estoque < item.minimo; });
+            if (!faltantes.length) {
+                el.innerHTML =
+                    '<div class="check-result ok">🕒 ' + dataHora + '<br>✅ Todos OK!</div>';
+                return;
+            }
+            var html = '<div class="check-result falta">🕒 ' + dataHora + '<br>⚠️ Itens em falta:<ul>';
+            faltantes.forEach(function(item) {
+                var faltaMsg = item.tipo === 'Utensílio' ? 'ausente' : 'faltam ' + (item.minimo - item.estoque);
+                html += '<li>🔹 <strong>' + item.nome + '</strong> (' + item.codigo + ') - ' + faltaMsg + '</li>';
+            });
+            html += '</ul></div>';
+            el.innerHTML = html;
+        }
+
+        // ========== COMPRAS ==========
+        function comprarProduto(codigo, quantidade, mercado, preco) {
+            var idx = estoque.findIndex(function(p) { return p.codigo === codigo; });
+            if (idx === -1) { alert('Produto não encontrado.'); return false; }
+            estoque[idx].estoque += quantidade;
+            var agora = new Date();
+            var data = agora.toLocaleDateString('pt-BR');
+            var hora = agora.toLocaleTimeString('pt-BR');
+            vendas.push({ data: data, dataHora: data + ' ' + hora, codigo: codigo, nome: estoque[idx].nome,
+                quantidade: quantidade, mercado: mercado, precoUnitario: preco, total: preco * quantidade,
+                tipo: 'COMPRA' });
+            salvarDados();
+            renderizarEstoque();
+            calcularFaltantes();
+            atualizarAlertas();
+            alert('Compra registrada! Estoque de "' + estoque[idx].nome + '" atualizado.');
+            return true;
+        }
+
+        // ============================================================
+        //  LEITOR DE QR CODE - VERSÃO CORRIGIDA E SIMPLES
+        // ============================================================
+        function iniciarLeitor(containerId, resultDivId, onSuccess) {
+            var container = document.getElementById(containerId);
+            var resultDiv = document.getElementById(resultDivId);
+            container.innerHTML = '';
+            resultDiv.textContent = '';
+
+            // Verifica se a biblioteca foi carregada
+            if (typeof Html5Qrcode === 'undefined') {
+                container.innerHTML =
+                '<span style="color:#dc2626;">❌ Biblioteca não carregada. Verifique sua conexão com a internet.</span>';
+                resultDiv.textContent = 'Erro: biblioteca não carregada.';
+                resultDiv.style.color = '#dc2626';
+                return null;
+            }
+
+            // Verifica suporte a getUserMedia
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                container.innerHTML = '<span>📱 Câmera não suportada. Use Upload.</span>';
+                resultDiv.textContent = 'Câmera indisponível.';
+                resultDiv.style.color = '#dc2626';
+                return null;
+            }
+
+            try {
+                var reader = new Html5Qrcode(containerId);
+                var config = {
+                    fps: 15,
+                    qrbox: { width: 240, height: 160 },
+                    aspectRatio: 1.0,
+                    formatsToSupport: [
+                        Html5QrcodeSupportedFormats.EAN_13,
+                        Html5QrcodeSupportedFormats.EAN_8,
+                        Html5QrcodeSupportedFormats.UPC_A,
+                        Html5QrcodeSupportedFormats.CODE_128,
+                        Html5QrcodeSupportedFormats.CODE_39,
+                        Html5QrcodeSupportedFormats.ITF,
+                        Html5QrcodeSupportedFormats.CODABAR
+                    ]
+                };
+
+                reader.start({ facingMode: "environment" }, config,
+                    function(decodedText) {
+                        // Sucesso na leitura
+                        tocarBeep();
+                        onSuccess(decodedText);
+                    },
+                    function(error) {
+                        // Ignorar erros contínuos (quadros sem código)
+                    }
+                ).catch(function(err) {
+                    // Erro ao iniciar a câmera
+                    var msg = '❌ Erro ao acessar a câmera: ';
+                    if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                        msg += 'Permissão negada. Permita o acesso à câmera nas configurações do navegador.';
+                    } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+                        msg += 'Nenhuma câmera encontrada.';
+                    } else {
+                        msg += err.message || err;
+                    }
+                    container.innerHTML = '<span>' + msg + '</span>';
+                    resultDiv.textContent = msg;
+                    resultDiv.style.color = '#dc2626';
+                    document.getElementById('btnReiniciarCadastro').style.display = 'inline-flex';
+                    return null;
+                });
+
+                resultDiv.textContent = '✅ Câmera ativa. Aponte para o código.';
+                resultDiv.style.color = '#16a34a';
+                document.getElementById('btnReiniciarCadastro').style.display = 'none';
+                return reader;
+            } catch (err) {
+                container.innerHTML = '<span>❌ Erro ao criar leitor: ' + err.message + '</span>';
+                resultDiv.textContent = 'Erro: ' + err.message;
+                resultDiv.style.color = '#dc2626';
+                return null;
+            }
+        }
+
+        // Leitor Cadastro
+        function abrirLeitorCadastro() {
+            var modal = document.getElementById('leitorCadastroModal');
+            modal.classList.add('active');
+            var resultDiv = document.getElementById('leitor-result-cadastro');
+            resultDiv.textContent = '';
+
+            // Para qualquer leitor anterior
+            if (readerCadastro) {
+                try {
+                    readerCadastro.stop();
+                    readerCadastro.clear();
+                } catch (e) {}
+                readerCadastro = null;
+            }
+
+            function onSuccess(decodedText) {
+                document.getElementById('productBarcode').value = decodedText;
+                var existente = estoque.find(function(item) { return item.codigo === decodedText; });
+                if (existente) {
+                    document.getElementById('productName').value = existente.nome;
+                    document.getElementById('productTipo').value = existente.tipo || 'Produto';
+                    document.getElementById('productStock').value = existente.estoque;
+                    document.getElementById('productMin').value = existente.minimo;
+                    document.getElementById('productPrice').value = existente.preco || '';
+                    document.getElementById('productPrecoMin').value = existente.precoMin || '';
+                    document.getElementById('productPrecoMedio').value = existente.precoMedio || '';
+                    resultDiv.textContent = '✅ Preenchido!';
+                } else {
+                    var nome = prompt('Novo produto. Nome:');
+                    if (nome && nome.trim()) {
+                        estoque.push({ codigo: decodedText, nome: nome.trim(), tipo: 'Produto', estoque: 0, minimo: 0,
+                            preco: 0, precoMin: 0, precoMedio: 0 });
+                        salvarDados();
+                        renderizarEstoque();
+                        calcularFaltantes();
+                        atualizarAlertas();
+                        resultDiv.textContent = '✅ Salvo!';
+                    }
+                }
+                setTimeout(fecharLeitorCadastro, 1500);
+            }
+
+            readerCadastro = iniciarLeitor('barcode-reader-cadastro', 'leitor-result-cadastro', onSuccess);
+        }
+
+        function fecharLeitorCadastro() {
+            document.getElementById('leitorCadastroModal').classList.remove('active');
+            if (readerCadastro) {
+                try {
+                    readerCadastro.stop();
+                    readerCadastro.clear();
+                } catch (e) {}
+                readerCadastro = null;
+            }
+        }
+
+        function reiniciarLeitorCadastro() {
+            abrirLeitorCadastro();
+        }
+
+        function uploadImagemCadastro(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+            var resultDiv = document.getElementById('leitor-result-cadastro');
+            var reader = new Html5Qrcode('barcode-reader-cadastro');
+            reader.scanFile(file, true)
+                .then(function(decoded) {
+                    tocarBeep();
+                    document.getElementById('productBarcode').value = decoded;
+                    var existente = estoque.find(function(item) { return item.codigo === decoded; });
+                    if (existente) {
+                        document.getElementById('productName').value = existente.nome;
+                        document.getElementById('productTipo').value = existente.tipo || 'Produto';
+                        document.getElementById('productStock').value = existente.estoque;
+                        document.getElementById('productMin').value = existente.minimo;
+                        document.getElementById('productPrice').value = existente.preco || '';
+                        document.getElementById('productPrecoMin').value = existente.precoMin || '';
+                        document.getElementById('productPrecoMedio').value = existente.precoMedio || '';
+                        resultDiv.textContent = '✅ Preenchido!';
+                    } else {
+                        var nome = prompt('Novo produto. Nome:');
+                        if (nome && nome.trim()) {
+                            estoque.push({ codigo: decoded, nome: nome.trim(), tipo: 'Produto', estoque: 0, minimo: 0,
+                                preco: 0, precoMin: 0, precoMedio: 0 });
+                            salvarDados();
+                            renderizarEstoque();
+                            calcularFaltantes();
+                            atualizarAlertas();
+                            resultDiv.textContent = '✅ Salvo!';
+                        }
+                    }
+                    setTimeout(fecharLeitorCadastro, 1500);
+                })
+                .catch(function() { alert('Erro ao ler imagem.'); });
+            event.target.value = '';
+        }
+
+        // Leitor Compras
+        function abrirModalCompras() {
+            document.getElementById('leitorComprasModal').classList.add('active');
+            produtoEscaneadoCompra = null;
+            document.getElementById('etapaProduto').classList.remove('ativa');
+            document.getElementById('etapaMercado').classList.remove('ativa');
+            document.getElementById('etapaDados').classList.remove('ativa');
+            document.getElementById('leitor-result-compras').textContent = '';
+            document.getElementById('inputQtdCompra').value = '1';
+            document.getElementById('inputPrecoCompra').value = '0.00';
+
+            if (readerCompras) {
+                try {
+                    readerCompras.stop();
+                    readerCompras.clear();
+                } catch (e) {}
+                readerCompras = null;
+            }
+
+            function onSuccess(decodedText) {
+                var produto = estoque.find(function(item) { return item.codigo === decodedText; });
+                if (!produto) {
+                    alert('Produto não cadastrado.');
+                    return;
+                }
+                produtoEscaneadoCompra = produto;
+                document.getElementById('produtoNomeDisplay').textContent = produto.nome;
+                document.getElementById('produtoCodigoDisplay').textContent = 'Código: ' + produto.codigo;
+                document.getElementById('produtoEstoqueDisplay').textContent = 'Estoque: ' + produto.estoque;
+                document.getElementById('leitor-result-compras').textContent = '✅ Produto encontrado!';
+                document.getElementById('etapaProduto').classList.add('ativa');
+                document.getElementById('etapaMercado').classList.remove('ativa');
+                document.getElementById('etapaDados').classList.remove('ativa');
+            }
+
+            readerCompras = iniciarLeitor('barcode-reader-compras', 'leitor-result-compras', onSuccess);
+        }
+
+        function fecharModalCompras() {
+            document.getElementById('leitorComprasModal').classList.remove('active');
+            if (readerCompras) {
+                try {
+                    readerCompras.stop();
+                    readerCompras.clear();
+                } catch (e) {}
+                readerCompras = null;
+            }
+            produtoEscaneadoCompra = null;
+        }
+
+        function reiniciarLeitorCompras() {
+            abrirModalCompras();
+        }
+
+        function uploadImagemCompras(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+            var resultDiv = document.getElementById('leitor-result-compras');
+            var reader = new Html5Qrcode('barcode-reader-compras');
+            reader.scanFile(file, true)
+                .then(function(decoded) {
+                    tocarBeep();
+                    var produto = estoque.find(function(item) { return item.codigo === decoded; });
+                    if (!produto) {
+                        alert('Produto não cadastrado.');
+                        return;
+                    }
+                    produtoEscaneadoCompra = produto;
+                    document.getElementById('produtoNomeDisplay').textContent = produto.nome;
+                    document.getElementById('produtoCodigoDisplay').textContent = 'Código: ' + produto.codigo;
+                    document.getElementById('produtoEstoqueDisplay').textContent = 'Estoque: ' + produto.estoque;
+                    resultDiv.textContent = '✅ Produto encontrado!';
+                    document.getElementById('etapaProduto').classList.add('ativa');
+                    document.getElementById('etapaMercado').classList.remove('ativa');
+                    document.getElementById('etapaDados').classList.remove('ativa');
+                })
+                .catch(function() { alert('Erro ao ler imagem.'); });
+            event.target.value = '';
+        }
+
+        function irParaEtapaMercado() {
+            if (!produtoEscaneadoCompra) { alert('Escanear um produto.'); return; }
+            var mercados = getMercados();
+            if (!mercados.length) { alert('Cadastre mercados.'); return; }
+            var container = document.getElementById('mercadoEscolha');
+            container.innerHTML = '';
+            mercados.forEach(function(nome) {
+                var btn = document.createElement('button');
+                btn.className = 'btn-mercado';
+                btn.textContent = nome;
+                btn.onclick = function() {
+                    document.querySelectorAll('.btn-mercado').forEach(function(b) { b.classList.remove(
+                            'selecionado'); });
+                    this.classList.add('selecionado');
+                    this.dataset.mercado = nome;
+                };
+                container.appendChild(btn);
+            });
+            var primeiro = container.querySelector('.btn-mercado');
+            if (primeiro) { primeiro.classList.add('selecionado');
+                primeiro.dataset.mercado = mercados[0]; }
+            document.getElementById('etapaProduto').classList.remove('ativa');
+            document.getElementById('etapaMercado').classList.add('ativa');
+            document.getElementById('etapaDados').classList.remove('ativa');
+        }
+
+        function irParaEtapaDados() {
+            if (!document.querySelector('.btn-mercado.selecionado')) { alert('Selecione um mercado.'); return; }
+            document.getElementById('etapaProduto').classList.remove('ativa');
+            document.getElementById('etapaMercado').classList.remove('ativa');
+            document.getElementById('etapaDados').classList.add('ativa');
+        }
+
+        function confirmarCompra() {
+            if (!produtoEscaneadoCompra) { alert('Escanear um produto.'); return; }
+            var btn = document.querySelector('.btn-mercado.selecionado');
+            if (!btn) { alert('Selecione mercado.'); return; }
+            var mercado = btn.dataset.mercado;
+            var qtd = parseInt(document.getElementById('inputQtdCompra').value);
+            var preco = parseFloat(document.getElementById('inputPrecoCompra').value.replace(',', '.'));
+            if (isNaN(qtd) || qtd <= 0) { alert('Quantidade inválida.'); return; }
+            if (isNaN(preco) || preco < 0) { alert('Preço inválido.'); return; }
+            if (comprarProduto(produtoEscaneadoCompra.codigo, qtd, mercado, preco)) {
+                document.getElementById('leitor-result-compras').textContent += ' ✅ Compra registrada!';
+                setTimeout(fecharModalCompras, 1500);
+            }
+        }
+
+        // ========== MERCADOS ==========
+        function adicionarMercado() {
+            var input = document.getElementById('inputNovoMercado');
+            var nome = input.value.trim();
+            if (!nome) { alert('Digite o nome.'); return; }
+            var mercados = getMercados();
+            if (mercados.indexOf(nome) !== -1) { alert('Já existe.'); return; }
+            mercados.push(nome);
+            setMercados(mercados);
+            input.value = '';
+            renderizarMercados();
+        }
+
+        function removerMercado(nome) {
+            if (!confirm('Remover "' + nome + '"?')) return;
+            var mercados = getMercados().filter(function(m) { return m !== nome; });
+            setMercados(mercados);
+        }
+
+        function renderizarMercados() {
+            var container = document.getElementById('mercadosLista');
+            var mercados = getMercados();
+            if (!mercados.length) { container.innerHTML =
+                    '<span style="color:#94a3b8;font-size:11px;">Nenhum mercado.</span>'; return; }
+            var html = '';
+            mercados.forEach(function(nome) {
+                html += '<span class="mercado-tag">' + nome + ' <span class="remove" onclick="removerMercado(\'' +
+                    nome + '\')">×</span></span>';
+            });
+            container.innerHTML = html;
+        }
+
+        // ========== RELATÓRIO MENSAL (FATURAMENTO) ==========
+        var mesRelatorio = new Date().getMonth(),
+            anoRelatorio = new Date().getFullYear();
+
+        function abrirRelatorioMensal() {
+            mesRelatorio = new Date().getMonth();
+            anoRelatorio = new Date().getFullYear();
+            document.getElementById('relatorioModal').classList.add('active');
+            gerarRelatorio();
+        }
+
+        function fecharRelatorio() { document.getElementById('relatorioModal').classList.remove('active'); }
+
+        function mudarMes(delta) {
+            mesRelatorio += delta;
+            if (mesRelatorio < 0) { mesRelatorio = 11;
+                anoRelatorio--; }
+            if (mesRelatorio > 11) { mesRelatorio = 0;
+                anoRelatorio++; }
+            gerarRelatorio();
+        }
+
+        function gerarRelatorio() {
+            var meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro',
+                'Novembro', 'Dezembro'
+            ];
+            document.getElementById('mesAnoLabel').textContent = meses[mesRelatorio] + ' ' + anoRelatorio;
+            var vendasFiltradas = vendas.filter(function(v) {
+                var parts = v.data.split('/');
+                var mes = parseInt(parts[1]) - 1,
+                    ano = parseInt(parts[2]);
+                return mes === mesRelatorio && ano === anoRelatorio;
+            });
+            var agrupado = {};
+            vendasFiltradas.forEach(function(v) { var dia = v.data.split('/')[0]; if (!agrupado[dia]) agrupado[dia] = 0;
+                agrupado[dia] += v.total; });
+            var dias = Object.keys(agrupado).sort(function(a, b) { return parseInt(a) - parseInt(b); });
+            var html = '',
+                totalMes = 0;
+            if (!dias.length) html = '<tr><td colspan="3" class="empty-msg">Nenhuma venda.</td></tr>';
+            else dias.forEach(function(dia) { var valor = agrupado[dia];
+                totalMes += valor;
+                html += '<tr><td><span onclick="verDetalhesDia(\'' + dia +
+                    '\')" style="cursor:pointer;color:#2563eb;text-decoration:underline;">' + dia +
+                    '</span></td>' +
+                    '<td>R$ ' + valor.toFixed(2).replace('.', ',') + '</td>' +
+                    '<td><button class="btn btn-sm btn-primary" onclick="verDetalhesDia(\'' + dia +
+                    '\')">Ver</button></td></tr>'; });
+            document.getElementById('relatorioTabela').innerHTML = html;
+            document.getElementById('relatorioTotalMes').textContent = 'Total: R$ ' + totalMes.toFixed(2).replace('.', ',');
+        }
+
+        function verDetalhesDia(dia) {
+            var dataStr = dia + '/' + (mesRelatorio + 1).toString().padStart(2, '0') + '/' + anoRelatorio;
+            var vendasDoDia = vendas.filter(function(v) { return v.data === dataStr; });
+            if (!vendasDoDia.length) { alert('Nenhuma venda.'); return; }
+            document.getElementById('detalhesTitulo').textContent = '📋 Vendas ' + dataStr;
+            var html =
+                '<table style="width:100%;font-size:11px;"><thead><tr><th>Hora</th><th>Produto</th><th>Qtd</th><th>Unit.</th><th>Total</th></tr></thead><tbody>';
+            vendasDoDia.forEach(function(v) {
+                var hora = v.dataHora ? v.dataHora.split(' ')[1] : '--:--';
+                html += '<tr><td>' + hora + '</td><td>' + v.nome + '</td><td>' + v.quantidade +
+                    '</td><td>R$ ' + v.valorUnitario.toFixed(2).replace('.', ',') +
+                    '</td><td>R$ ' + v.total.toFixed(2).replace('.', ',') + '</td></tr>';
+            });
+            html +=
+                '</tbody></table><div style="margin-top:6px;font-weight:700;text-align:right;font-size:12px;">Total: R$ ' +
+                vendasDoDia.reduce(function(acc, v) { return acc + v.total; }, 0).toFixed(2).replace('.', ',') +
+                '</div>';
+            document.getElementById('detalhesConteudo').innerHTML = html;
+            document.getElementById('detalhesModal').classList.add('active');
+        }
+
+        function fecharDetalhes() { document.getElementById('detalhesModal').classList.remove('active'); }
+
+        // ============================================================
+        //  RELATÓRIO DE MERCADOS (COMPARAÇÃO DE PREÇOS)
+        // ============================================================
+        function abrirRelatorioMercados() {
+            document.getElementById('relatorioMercadosModal').classList.add('active');
+            gerarRelatorioMercados();
+        }
+
+        function fecharRelatorioMercados() {
+            document.getElementById('relatorioMercadosModal').classList.remove('active');
+        }
+
+        function gerarRelatorioMercados() {
+            var container = document.getElementById('mercadoRelatorioConteudo');
+            var mesFiltro = document.getElementById('filtroMesMercado').value;
+            if (!mesFiltro) {
+                container.innerHTML = '<div class="empty-msg">Selecione um mês para filtrar.</div>';
+                return;
+            }
+            var compras = vendas.filter(function(v) {
+                if (v.tipo !== 'COMPRA') return false;
+                var parts = v.data.split('/');
+                if (parts.length !== 3) return false;
+                var ano = parts[2];
+                var mes = parts[1].padStart(2, '0');
+                var dataMes = ano + '-' + mes;
+                return dataMes === mesFiltro;
+            });
+
+            if (!compras.length) {
+                container.innerHTML = '<div class="empty-msg">Nenhuma compra registrada neste período.</div>';
+                return;
+            }
+
+            var grupos = {};
+            compras.forEach(function(c) {
+                var chave = c.codigo + '|' + c.mercado;
+                if (!grupos[chave]) {
+                    grupos[chave] = {
+                        codigo: c.codigo,
+                        nome: c.nome,
+                        mercado: c.mercado,
+                        precos: [],
+                        qtdTotal: 0,
+                        valorTotal: 0
+                    };
+                }
+                grupos[chave].precos.push(c.precoUnitario);
+                grupos[chave].qtdTotal += c.quantidade;
+                grupos[chave].valorTotal += c.total;
+            });
+
+            var produtos = {};
+            Object.keys(grupos).forEach(function(key) {
+                var g = grupos[key];
+                var soma = g.precos.reduce(function(a, b) { return a + b; }, 0);
+                var media = soma / g.precos.length;
+                if (!produtos[g.codigo]) {
+                    produtos[g.codigo] = {
+                        nome: g.nome,
+                        codigo: g.codigo,
+                        mercados: {}
+                    };
+                }
+                produtos[g.codigo].mercados[g.mercado] = {
+                    precoMedio: media,
+                    qtdTotal: g.qtdTotal,
+                    valorTotal: g.valorTotal,
+                    totalCompras: g.precos.length
+                };
+            });
+
+            var html = '';
+            var codigos = Object.keys(produtos).sort();
+
+            if (!codigos.length) {
+                container.innerHTML = '<div class="empty-msg">Nenhum dado para exibir.</div>';
+                return;
+            }
+
+            html += '<div class="resumo-card"><strong>📊 Resumo do período</strong><br>' +
+                'Total de compras: ' + compras.length + ' | Produtos distintos: ' + codigos.length +
+                ' | Mercados envolvidos: ' + Object.keys(getMercados()).length +
+                '</div>';
+
+            html += '<table style="width:100%; font-size:10px; min-width:300px;">';
+            html += '<thead><tr><th>Produto</th><th>Mercado</th><th>Preço Médio</th><th>Qtd Total</th><th>Status</th></tr></thead>';
+            html += '<tbody>';
+
+            codigos.forEach(function(codigo) {
+                var prod = produtos[codigo];
+                var mercados = Object.keys(prod.mercados);
+                mercados.sort(function(a, b) {
+                    return prod.mercados[a].precoMedio - prod.mercados[b].precoMedio;
+                });
+
+                var maisBarato = mercados[0];
+                var maisCaro = mercados[mercados.length - 1];
+
+                mercados.forEach(function(mercado) {
+                    var dados = prod.mercados[mercado];
+                    var status = '';
+                    var classe = '';
+                    if (mercado === maisBarato && mercados.length > 1) {
+                        status = '🏷️ Mais Barato';
+                        classe = 'preco-barato';
+                    } else if (mercado === maisCaro && mercados.length > 1) {
+                        status = '💸 Mais Caro';
+                        classe = 'preco-caro';
+                    } else if (mercados.length > 2) {
+                        status = '⚖️ Médio';
+                        classe = 'preco-medio';
+                    } else {
+                        status = '—';
+                    }
+                    html += '<tr>' +
+                        '<td><strong>' + prod.nome + '</strong><br><span style="font-size:8px;color:#94a3b8;">' +
+                        prod.codigo + '</span></td>' +
+                        '<td>' + mercado + '</td>' +
+                        '<td class="' + classe + '">R$ ' + dados.precoMedio.toFixed(2).replace('.', ',') +
+                        '</td>' +
+                        '<td>' + dados.qtdTotal + '</td>' +
+                        '<td>' + status + '</td>' +
+                        '</tr>';
+                });
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // ========== ATUALIZAR LISTA ==========
+        function atualizarLista() {
+            carregarDados();
+            renderizarEstoque();
+            renderizarCarrinho();
+            renderizarMercados();
+            atualizarFaturamentoHoje();
+            document.getElementById('checkResult').innerHTML = '';
+            document.getElementById('reportArea').style.display = 'none';
+            atualizarAlertas();
+            alert('Lista atualizada!');
+        }
+
+        // ========== EVENTOS ==========
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                var active = document.activeElement;
+                if (['productBarcode', 'productName', 'productStock', 'productMin', 'productPrice', 'productPrecoMin',
+                        'productPrecoMedio'
+                    ].indexOf(active.id) !== -1) {
+                    e.preventDefault();
+                    salvarProduto();
+                }
+                if (active.id === 'inputFaturamentoManual') { e.preventDefault();
+                    adicionarFaturamentoManual(); }
+                if (active.id === 'utensilioNome') { e.preventDefault();
+                    adicionarUtensilio(); }
+                if (active.id === 'inputNovoMercado') { e.preventDefault();
+                    adicionarMercado(); }
+                if (active.id === 'inputQtdCompra' || active.id === 'inputPrecoCompra') { e.preventDefault();
+                    confirmarCompra(); }
+            }
+        });
+
+        // Fechar modais ao clicar fora
+        document.querySelectorAll('.modal-overlay').forEach(function(el) {
+            el.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+
+        // Iniciar
+        init();
+    </script>
+</body>
+</html>
